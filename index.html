@@ -1,0 +1,244 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qaintai Tools</title>
+  <link rel="icon" href="logoq.png">
+  <style>
+    :root {
+      --accent: #00ff88;
+      --accent-gold: #d4af37;
+      --text: #e9e9e9;
+      --bg: #000;
+      --glass: rgba(0, 0, 0, 0.45);
+      --line: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    #matrixCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    #overlay {
+      position: relative;
+      z-index: 2;
+      max-width: 1000px;
+      margin: 80px auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      background: rgba(0,0,0,0.6);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      backdrop-filter: blur(6px);
+    }
+
+    .tool-block {
+      display: contents;
+    }
+
+    .tool-text {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .tool-image img {
+      width: 180px;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 12px var(--accent-gold);
+    }
+
+    .download-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 16px;
+      background-color: var(--accent);
+      color: #000;
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 6px;
+      box-shadow: 0 0 6px var(--accent);
+    }
+
+    .mobile-warning {
+      display: none;
+      text-align: center;
+      color: red;
+      font-weight: bold;
+      font-size: 1.2rem;
+      margin-top: 20px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 0.9em;
+      color: #aaa;
+      z-index: 2;
+      position: relative;
+    }
+
+    @media (max-width: 768px) {
+      #overlay {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="matrixCanvas"></canvas>
+
+  <div id="overlay">
+    <div class="tool-block">
+      <div class="tool-text">
+        <p>Deze software helpt je met het detecteren en vervangen van AVG gevoelige informatie. Klik op de knop om te installeren in Windows. (geen Android/Apple)</p>
+        <p>Bestandsgrootte: 588.4Mb — downloaden kan even duren, afhankelijk van je internetsnelheid.</p>
+        <a class="download-link" href="https://avg.evchelp.org/avgsetup.exe" download>Download Qaintai AVG Tool</a>
+      </div>
+      <div class="tool-image">
+        <a href="https://avg.evchelp.org/avgsetup.exe">
+          <img src="avg.png" alt="Download Qaintai AVG Tool">
+        </a>
+      </div>
+    </div>
+
+    <div class="tool-block">
+      <div class="tool-text">
+        <p>Er wordt momenteel gewerkt aan een lokaal draaiende assistent die gaat helpen in het EVC traject.</p>
+        <p>Status:</p>
+        <ul>
+          <li>Kennisbank NAH is compleet (BPSW, Wetgeving, Leeruitkomsten, ...)</li>
+          <li>Leeruitkomsten worden uit tekst herkend.</li>
+          <li>De laatste stap is het temmen van een A.I. — en dat is lastig.<br>
+              Ze willen namelijk altijd antwoord geven. Als dat niet gevonden wordt in tekst,<br>
+              dan wordt het verzonnen om aan te vullen.</li>
+        </ul>
+        <p>En dat is precies wat je in een EVC-traject dus écht niet wil.</p>
+      </div>
+      <div class="tool-image">
+        <img id="starrImage" src="wstarr.png" alt="Qaintai STARR Work-in-Progress">
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-warning">
+    ❌ Deze tools zijn alleen beschikbaar voor Windows (geen mobiel apparaat)
+  </div>
+
+  <footer>
+    <a href="/index.html" style="color: #aaa; text-decoration: none;">evchelp.org</a> © 2025
+  </footer>
+
+  <script>
+    // Canvas setup
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+
+    const qaintaiBinary = [
+      '01110001','01100001','01101001','01101110','01110100','01100001','01101001'
+    ].join('');
+    const columns = 56;
+    let columnWidth;
+    let fontSize;
+    const drops = [];
+    let rotationOffset = 0;
+    function initDrops() {
+      columnWidth = canvas.width / columns;
+      fontSize = Math.max(10, Math.min(16, columnWidth * 0.8));
+      for (let i = 0; i < columns; i++) {
+        drops[i] = Math.floor(Math.random() * canvas.height / fontSize);
+      }
+    }
+    initDrops();
+
+    function getRotatedChar(index) {
+      const rotatedIndex = (index + rotationOffset) % qaintaiBinary.length;
+      return qaintaiBinary[rotatedIndex];
+    }
+
+    function draw() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff88';
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#00ff88';
+      ctx.font = `${fontSize}px "Courier New", monospace`;
+      ctx.textAlign = 'center';
+      for (let i = 0; i < columns; i++) {
+        const char = getRotatedChar(i);
+        const x = i * columnWidth + columnWidth / 2;
+        const y = drops[i] * fontSize;
+        ctx.fillText(char, x, y);
+        if (y > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+      rotationOffset = (rotationOffset + 1) % qaintaiBinary.length;
+    }
+
+    let lastTime = 0;
+    const frameDelay = 50;
+    function animate(currentTime) {
+      if (currentTime - lastTime > frameDelay) {
+        draw();
+        lastTime = currentTime;
+      }
+      requestAnimationFrame(animate);
+    }
+    animate(0);
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initDrops();
+    });
+
+    // Mobile check
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    if (isMobile) {
+      document.querySelector('#overlay').style.display = 'none';
+      document.querySelector('.mobile-warning').style.display = 'block';
+    }
+
+    // STARR knop animatie: knippert tussen wstarr.png en starr.png
+    const starrImg = document.getElementById('starrImage');
+    const starrFrames = ['wstarr.png', 'starr.png'];
+    let frameIndex = 0;
+    setInterval(() => {
+      frameIndex = (frameIndex + 1) % starrFrames.length;
+      starrImg.src = starrFrames[frameIndex];
+    }, 1000);
+
+  </script>
+</body>
+</html>
+<!-- index.html -->
